@@ -21,7 +21,7 @@ allay {
 
     plugin {
         entrance = ".ViAllay"
-        authors += "daoge_cmd"
+        authors = listOf("_MylesC", "creeper123123321", "Gerrygames", "kennytv", "Matsv", "EnZaXD", "RK_01", "daoge_cmd")
         website = "https://github.com/AllayMC/ViAllay"
     }
 }
