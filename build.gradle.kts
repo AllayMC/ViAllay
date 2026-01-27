@@ -1,12 +1,13 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+
 plugins {
     id("java-library")
-    id("org.allaymc.gradle.plugin") version "0.1.2"
+    id("org.allaymc.gradle.plugin") version "0.2.1"
+    id("com.gradleup.shadow") version "9.3.1"
 }
 
-// TODO: Update the group to yours (should be same to the package of the plugin main class)
-group = "org.allaymc.javaplugintemplate"
-// TODO: Update the description to yours
-description = "Java plugin template for allay server"
+group = "org.allaymc.viallay"
+description = "Plugin that brings Via*™ tech to Allay!"
 version = "0.1.0"
 
 java {
@@ -15,24 +16,52 @@ java {
     }
 }
 
-// See also https://github.com/AllayMC/AllayGradle
 allay {
-    // TODO: Update the api version to the latest
-    // You can find the latest version here: https://central.sonatype.com/artifact/org.allaymc.allay/api
-    api = "0.16.0"
+    api = "0.23.0"
 
     plugin {
-        // TODO: Update the entrance when you change your plugin main class
-        // Same to `org.allaymc.javaplugintemplate.JavaPluginTemplate`
-        entrance = ".JavaPluginTemplate"
-        // TODO: Use your handsome name here
-        authors += "YourNameHere"
-        // TODO: Update the website to yours
-        website = "https://github.com/AllayMC/JavaPluginTemplate"
+        entrance = ".ViAllay"
+        authors += "daoge_cmd"
+        website = "https://github.com/AllayMC/ViAllay"
     }
+}
+
+repositories {
+    maven("https://repo.viaversion.com")
+    maven("https://maven.lenni0451.net/everything")
+    maven("https://libraries.minecraft.net")
+    maven("https://jitpack.io")
 }
 
 dependencies {
     compileOnly(group = "org.projectlombok", name = "lombok", version = "1.18.34")
     annotationProcessor(group = "org.projectlombok", name = "lombok", version = "1.18.34")
+
+    // Okaeri config (YAML implementation)
+    implementation("eu.okaeri:okaeri-configs-yaml-snakeyaml:5.0.5")
+
+    // ViaVersion stack
+    implementation("com.viaversion:viaversion-common:5.7.2-SNAPSHOT")
+    implementation("com.viaversion:viabackwards-common:5.7.1")
+    implementation("com.viaversion:viarewind-common:4.0.14")
+    implementation("net.raphimc:ViaLegacy:3.0.13")
+    implementation("net.raphimc:ViaBedrock:0.0.25-SNAPSHOT")
+
+    // Netty and networking
+    implementation("net.raphimc.netminecraft:all:3.1.5-SNAPSHOT") {
+        exclude(group = "com.google.code.gson", module = "gson")
+    }
+    implementation("dev.kastle.netty:netty-transport-raknet:1.6.1") {
+        exclude(group = "io.netty")
+    }
+}
+
+tasks.withType<ShadowJar> {
+    archiveClassifier.set("shaded")
+    relocate("com.viaversion", "org.allaymc.viallay.libs.viaversion")
+    relocate("net.raphimc", "org.allaymc.viallay.libs.raphimc")
+}
+
+tasks.build {
+    dependsOn(tasks.withType<ShadowJar>())
 }
